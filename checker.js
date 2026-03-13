@@ -1,4 +1,7 @@
-const puppeteer = require("puppeteer");
+const puppeteer = require("puppeteer-extra");
+const StealthPlugin = require("puppeteer-extra-plugin-stealth");
+
+puppeteer.use(StealthPlugin());
 
 const TARGET_URL = "https://ducks.spinzo.com/?group=student-rush-sfbf";
 const NO_OFFERS_TEXT = "Sorry, there are no offers at this time. Please check again later.";
@@ -7,14 +10,16 @@ const NO_OFFERS_TEXT = "Sorry, there are no offers at this time. Please check ag
   let browser;
   try {
     browser = await puppeteer.launch({
-      headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+      headless: "new",
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-blink-features=AutomationControlled",
+      ],
     });
     const page = await browser.newPage();
 
-    await page.setUserAgent(
-      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
-    );
+    await page.setViewport({ width: 1920, height: 1080 });
 
     await page.goto(TARGET_URL, { waitUntil: "networkidle2", timeout: 30000 });
     await new Promise((r) => setTimeout(r, 3000));
