@@ -1,0 +1,41 @@
+name: Spinzo Ticket Checker
+
+on:
+  schedule:
+    # Runs daily at 8:00 and 14:00 UTC
+    - cron: "0 8 * * *"
+    - cron: "0 14 * * *"
+  workflow_dispatch: # Allow manual triggers
+
+jobs:
+  check-tickets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Spinzo Checker
+        id: checker
+        run: |
+          RESULT=$(node checker.js)
+          echo "result=$RESULT" >> "$GITHUB_OUTPUT"
+          echo "Ticket availability: $RESULT"
+
+      - name: Summary
+        run: |
+          echo "## Spinzo Student Rush Check" >> $GITHUB_STEP_SUMMARY
+          echo "**Result:** ${{ steps.checker.outputs.result }}" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.checker.outputs.result }}" = "Yes" ]; then
+            echo "Tickets are available! Go to https://ducks.spinzo.com/?group=student-rush-sfbf" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "No offers available at this time." >> $GITHUB_STEP_SUMMARY
+          fi

@@ -1,0 +1,12 @@
+{
+  "name": "spinzo-checker",
+  "version": "1.0.0",
+  "description": "Checks if Anaheim Ducks Student Rush tickets are available on Spinzo",
+  "main": "checker.js",
+  "scripts": {
+    "check": "node checker.js"
+  },
+  "dependencies": {
+    "puppeteer": "^23.0.0"
+  }
+}
